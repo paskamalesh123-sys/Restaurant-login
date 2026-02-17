@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PASKamalesh Restaurant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:#f8f8f8;
+}
+
+/* LOGIN SCREEN */
+#login{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#894397,#6e8b94);
+}
+
+.login-box{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    width:300px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(155, 97, 136, 0.2);
+}
+
+.login-box input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #0e0d0d;
+}
+
+.login-box button{
+    width:100%;
+    padding:10px;
+    background:#0c0c0c;
+    color:rgb(236, 233, 233);
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+/* MAIN PAGE */
+#main{
+    display:none;
+}
+
+header{
+    background:linear-gradient(135deg,#da0a60,#cecbca);
+    color:rgb(216, 211, 213);
+    padding:20px;
+    text-align:center;
+}
+
+header h1{
+    margin:0;
+    font-size:32px;
+}
+
+.section{
+    padding:20px;
+}
+
+.food-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:rgb(250, 247, 247);
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+}
+
+.card-body{
+    padding:15px;
+    text-align:center;
+}
+
+.price{
+    color:#19d8f1;
+    font-weight:bold;
+}
+
+.qty-controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-top:10px;
+}
+
+.qty-controls button{
+    width:30px;
+    height:30px;
+    border:none;
+    background:#918f90;
+    color:rgb(246, 247, 246);
+    font-size:18px;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+.qty{
+    margin:0 10px;
+    font-weight:bold;
+}
+
+/* CART */
+.cart{
+    background:rgb(243, 240, 240);
+    margin:20px;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgb(243, 242, 242);
+}
+
+.cart button{
+    width:100%;
+    padding:12px;
+    background:#b0dce9;
+    color:rgb(231, 58, 217);
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+textarea{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+/* THANK YOU */
+#thankyou{
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    background:linear-gradient(135deg,#dd34b3,#c3cf12);
+    color:rgb(173, 194, 53);
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+<div class="login-box">
+<h2>Login</h2>
+<input id="name" placeholder="Enter Name">
+<input placeholder="Mobile Number">
+<input type="password" placeholder="Password">
+<button onclick="start()">Login</button>
+</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<header>
+<h1>PASKamalesh Restaurant</h1>
+<p>📞9361534842</p>
+<p>📍 Sengal</p>
+</header>
+
+<div class="section">
+<h2>South Indian Specials</h2>
+<div class="food-grid" id="foods"></div>
+</div>
+
+<div class="cart">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: ₹ <span id="total">0</span></h3>
+<textarea id="address" placeholder="Enter delivery address"></textarea>
+<button onclick="placeOrder()">Confirm Order</button>
+</div>
+
+</div>
+
+<!-- THANK YOU -->
+<div id="thankyou">
+<div>
+<h1>🎉 Thank You for Your Order!</h1>
+<p>Your food will be delivered in <b>30 minutes</b>.</p>
+<p>Enjoy your meal 😋</p>
+</div>
+</div>
+
+<script>
+let foods=[
+{name:"Briyani",price:100,img:"https://images.unsplash.com/photo-1589302168068-964664d93dc0"},
+{name:"Samosa",price:20,img:"https://images.unsplash.com/photo-1601050690597-df0568f70950"},
+{name:"Grill",price:150,img:"https://images.unsplash.com/photo-1626074353765-517a681e40be"},
+{name:"Chicken Gravy",price:200,img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398"},
+{name:"Panneer butter masala",price:150,img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7"},
+];
+
+let cart={};
+
+function start(){
+document.getElementById("login").style.display="none";
+document.getElementById("main").style.display="block";
+}
+
+const foodContainer=document.getElementById("foods");
+
+foods.forEach((item,index)=>{
+cart[index]=0;
+
+foodContainer.innerHTML+=`
+<div class="card">
+<img src="${item.img}">
+<div class="card-body">
+<h3>${item.name}</h3>
+<div class="price">₹${item.price}</div>
+<div class="qty-controls">
+<button onclick="changeQty(${index},-1)">-</button>
+<span class="qty" id="qty${index}">0</span>
+<button onclick="changeQty(${index},1)">+</button>
+</div>
+</div>
+</div>`;
+});
+
+function changeQty(index,value){
+cart[index]+=value;
+if(cart[index]<0) cart[index]=0;
+document.getElementById("qty"+index).innerText=cart[index];
+updateCart();
+}
+
+function updateCart(){
+let cartDiv=document.getElementById("cartItems");
+cartDiv.innerHTML="";
+let total=0;
+
+foods.forEach((item,i)=>{
+if(cart[i]>0){
+let cost=cart[i]*item.price;
+total+=cost;
+cartDiv.innerHTML+=`<p>${item.name} x ${cart[i]} = ₹${cost}</p>`;
+}
+});
+
+document.getElementById("total").innerText=total;
+}
+
+function placeOrder(){
+let address=document.getElementById("address").value;
+let total=document.getElementById("total").innerText;
+
+if(total==0){
+alert("Please select food items");
+return;
+}
+if(address==""){
+alert("Please enter address");
+return;
+}
+
+document.getElementById("main").style.display="none";
+document.getElementById("thankyou").style.display="flex";
+}
+</script>
+
+</body>
+</html>
